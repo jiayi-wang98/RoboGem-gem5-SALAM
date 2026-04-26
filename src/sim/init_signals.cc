@@ -64,18 +64,21 @@ namespace gem5
 {
 
 // Use an separate stack for fatal signal handlers
-static uint8_t fatalSigStack[2 * SIGSTKSZ];
-
 static bool
 setupAltStack()
 {
+    // glibc 2.34+ made SIGSTKSZ a runtime sysconf() call, so it can no
+    // longer size a static array. Match the upstream-gem5 fix: take the
+    // size at runtime and heap-allocate once.
+    const auto stack_size = 2 * SIGSTKSZ;
+    static uint8_t *fatalSigStack = new uint8_t[stack_size];
     stack_t stack;
 #if defined(__FreeBSD__) && (__FreeBSD_version < 1100097)
     stack.ss_sp = (char *)fatalSigStack;
 #else
     stack.ss_sp = fatalSigStack;
 #endif
-    stack.ss_size = sizeof(fatalSigStack);
+    stack.ss_size = stack_size;
     stack.ss_flags = 0;
 
     return sigaltstack(&stack, NULL) == 0;
