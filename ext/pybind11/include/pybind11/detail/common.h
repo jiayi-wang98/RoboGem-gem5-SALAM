@@ -151,6 +151,7 @@
 #endif
 
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <forward_list>
 #include <vector>
