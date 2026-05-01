@@ -1,3 +1,10 @@
 TARGET_ISA = 'x86'
 CPU_MODELS = 'AtomicSimpleCPU,O3CPU,TimingSimpleCPU'
 PROTOCOL = 'MI_example'
+
+# RoboGem noble compat: GCC 13 + libstdc++ 13 no longer transitively pull
+# in <cstdint> via other headers, so 470+ gem5 source files (which use
+# uintptr_t/uint*_t/int*_t without explicit include) fail to compile.
+# Force-include <cstdint> at the compiler level is the smallest workaround.
+# Mirror of build_opts/ARM noble-compat fix (RoboGem ubuntu-version).
+CCFLAGS_EXTRA = '-include cstdint'
